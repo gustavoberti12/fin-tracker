@@ -1,0 +1,14 @@
+{% extends "finance/base.html" %}
+{% block title %}Criar conta · FinTracker{% endblock %}
+{% block content %}
+<section class="auth-card">
+    <p class="eyebrow">COMECE A SE ORGANIZAR</p>
+    <h1>Crie sua conta</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="button primary full" type="submit">Criar conta</button>
+    </form>
+    <p class="auth-link">Já tem uma conta? <a href="{% url 'login' %}">Entrar</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "finance/base.html" %}
+{% block title %}Excluir movimentação · FinTracker{% endblock %}
+{% block content %}
+<section class="panel confirm-panel"><p class="eyebrow">CONFIRMAR EXCLUSÃO</p><h1>Excluir movimentação?</h1><p>Tem certeza de que deseja excluir <strong>{{ transaction.description }}</strong> no valor de R$ {{ transaction.amount|floatformat:2 }}?</p><form method="post">{% csrf_token %}<button class="button danger" type="submit">Excluir</button><a class="button light" href="{% url 'transaction_list' %}">Cancelar</a></form></section>
+{% endblock %}

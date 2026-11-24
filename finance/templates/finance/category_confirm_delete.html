@@ -1,0 +1,5 @@
+{% extends "finance/base.html" %}
+{% block title %}Excluir categoria · FinTracker{% endblock %}
+{% block content %}
+<section class="panel confirm-panel"><p class="eyebrow">CONFIRMAR EXCLUSÃO</p><h1>Excluir categoria?</h1><p>Tem certeza de que deseja excluir a categoria <strong>{{ category.name }}</strong>? As movimentações associadas serão mantidas sem categoria.</p><form method="post">{% csrf_token %}<button class="button danger" type="submit">Excluir</button><a class="button light" href="{% url 'category_list' %}">Cancelar</a></form></section>
+{% endblock %}

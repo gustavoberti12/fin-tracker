@@ -1,0 +1,27 @@
+{% extends "finance/base.html" %}
+{% block title %}Painel · FinTracker{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><p class="eyebrow">VISÃO GERAL · {{ today|date:"F Y" }}</p><h1>Olá, {{ user.username }}</h1><p class="muted">Aqui está o resumo das suas finanças neste mês.</p></div>
+    <a class="button primary" href="{% url 'transaction_create' %}">＋ Nova movimentação</a>
+</div>
+<section class="summary-grid" aria-label="Resumo do mês">
+    <article class="summary-card"><span>Receitas</span><strong class="positive">R$ {{ income|floatformat:2 }}</strong><small>Este mês</small></article>
+    <article class="summary-card"><span>Despesas</span><strong class="negative">R$ {{ expenses|floatformat:2 }}</strong><small>Este mês</small></article>
+    <article class="summary-card featured"><span>Saldo do mês</span><strong>R$ {{ balance|floatformat:2 }}</strong><small>Receitas menos despesas</small></article>
+</section>
+<div class="content-grid">
+    <section class="panel">
+        <div class="section-heading"><div><h2>Despesas por categoria</h2><p class="muted">Principais gastos deste mês</p></div></div>
+        {% for item in expense_categories %}
+            <div class="bar-item"><div class="bar-label"><span>{{ item.category__name }}</span><strong>R$ {{ item.total|floatformat:2 }}</strong></div><div class="bar-track"><div class="bar-fill" style="width: {{ item.percent }}%"></div></div></div>
+        {% empty %}<p class="empty-state">Suas despesas categorizadas aparecerão aqui.</p>{% endfor %}
+    </section>
+    <section class="panel">
+        <div class="section-heading"><div><h2>Movimentações recentes</h2><p class="muted">Suas últimas movimentações</p></div><a href="{% url 'transaction_list' %}">Ver todas</a></div>
+        {% for item in recent_transactions %}
+            <div class="recent-row"><div><strong>{{ item.description }}</strong><small>{{ item.date|date:"d/m/Y" }} · {{ item.category.name|default:"Sem categoria" }}</small></div><strong class="{% if item.kind == 'income' %}positive{% else %}negative{% endif %}">{% if item.kind == 'income' %}+{% else %}−{% endif %} R$ {{ item.amount|floatformat:2 }}</strong></div>
+        {% empty %}<p class="empty-state">Nenhuma movimentação cadastrada.</p>{% endfor %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "finance/base.html" %}
+{% block title %}Movimentações · FinTracker{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">CONTROLE FINANCEIRO</p><h1>Movimentações</h1><p class="muted">Consulte e organize suas receitas e despesas.</p></div><a class="button primary" href="{% url 'transaction_create' %}">＋ Nova movimentação</a></div>
+<section class="panel">
+    <form class="filters" method="get">
+        <label>De <input type="date" name="start" value="{{ start|date:'Y-m-d' }}"></label>
+        <label>Até <input type="date" name="end" value="{{ end|date:'Y-m-d' }}"></label>
+        <label>Tipo <select name="kind"><option value="">Todos</option><option value="income" {% if kind == 'income' %}selected{% endif %}>Receita</option><option value="expense" {% if kind == 'expense' %}selected{% endif %}>Despesa</option></select></label>
+        <label>Categoria <select name="category"><option value="">Todas</option>{% for category in categories %}<option value="{{ category.id }}" {% if category_id == category.id|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></label>
+        <button class="button secondary" type="submit">Filtrar</button>
+        <a class="button light" href="{% url 'transaction_list' %}">Limpar</a>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th>Ações</th></tr></thead><tbody>
+        {% for item in transactions %}<tr><td>{{ item.date|date:"d/m/Y" }}</td><td>{{ item.description }}</td><td>{{ item.category.name|default:"—" }}</td><td><span class="badge {% if item.kind == 'income' %}badge-income{% else %}badge-expense{% endif %}">{{ item.get_kind_display }}</span></td><td class="{% if item.kind == 'income' %}positive{% else %}negative{% endif %}">R$ {{ item.amount|floatformat:2 }}</td><td class="actions"><a href="{% url 'transaction_update' item.pk %}">Editar</a><a class="danger-link" href="{% url 'transaction_delete' item.pk %}">Excluir</a></td></tr>
+        {% empty %}<tr><td colspan="6" class="empty-state">Nenhuma movimentação encontrada para este filtro.</td></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+{% endblock %}

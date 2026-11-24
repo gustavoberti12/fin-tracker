@@ -1,0 +1,9 @@
+{% extends "finance/base.html" %}
+{% block title %}Categorias · FinTracker{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">ORGANIZAÇÃO</p><h1>Categorias</h1><p class="muted">Classifique suas receitas e despesas.</p></div><a class="button primary" href="{% url 'category_create' %}">＋ Nova categoria</a></div>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Tipo</th><th>Ações</th></tr></thead><tbody>
+{% for category in categories %}<tr><td>{{ category.name }}</td><td><span class="badge {% if category.kind == 'income' %}badge-income{% else %}badge-expense{% endif %}">{{ category.get_kind_display }}</span></td><td class="actions"><a href="{% url 'category_update' category.pk %}">Editar</a><a class="danger-link" href="{% url 'category_delete' category.pk %}">Excluir</a></td></tr>
+{% empty %}<tr><td colspan="3" class="empty-state">Nenhuma categoria cadastrada.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}
