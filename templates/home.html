@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% load finances_tags %}
+
+{% block title %}Dashboard | FinTracker{% endblock %}
+{% block dashboard_active %}active{% endblock %}
+
+{% block content %}
+    <div class="container-fluid px-0">
+        <div class="mb-4">
+            <h2>Dashboard</h2>
+        </div>
+
+        <div class="row justify-content-center g-5 mb-4 dashboard-summary">
+            <div class="col-md-4 col-xl-4">
+                <div class="card border-primary h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title text-primary">Saldo Atual</h5>
+                        <h3>{{ balance|brl }}</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 col-xl-4">
+                <div class="card border-success h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title text-success">Entradas</h5>
+                        <h3>{{ total_income|brl }}</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 col-xl-4">
+                <div class="card border-danger h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title text-danger">Saídas</h5>
+                        <h3>{{ total_expense|brl }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4 dashboard-charts">
+            <div class="col-lg-5">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Gastos por categoria</h5>
+                        <div class="dashboard-doughnut">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                        <ul class="chart-legend">
+                            {% for row in category_chart_rows %}
+                                <li>
+                                    <span class="legend-color" data-color="{{ row.category__color }}"></span>
+                                    <span>{{ row.category__name }}</span>
+                                    <strong>{{ row.percentage }}%</strong>
+                                </li>
+                            {% empty %}
+                                <li class="text-muted">Sem gastos por categoria neste período.</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Comparativo mensal</h5>
+                        <div class="dashboard-monthly-chart">
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Últimas transações</h5>
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0 responsive-table">
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th class="desktop-only">Descrição</th>
+                                        <th>Categoria</th>
+                                        <th class="text-end">Valor</th>
+                                        <th class="mobile-only text-center">Info</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for t in transactions %}
+                                        <tr>
+                                            <td data-label="Data">{{ t.date|date:"d/m/Y" }}</td>
+                                            <td class="desktop-only">{{ t.description|default:"-" }}</td>
+                                            <td data-label="Categoria">{{ t.category.name }}</td>
+                                            <td data-label="Valor" class="text-end {% if t.type == 'income' %}text-success{% else %}text-danger{% endif %}">
+                                                {{ t.amount|brl }}
+                                            </td>
+                                            <td data-label="Info" class="mobile-only text-center">
+                                                <button type="button" class="btn btn-sm btn-outline-secondary info-button" data-description="{{ t.description|default:'-' }}" aria-label="Ver descrição" title="Ver descrição">
+                                                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted">Nenhuma transação registrada.</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    {{ category_chart_rows|json_script:"dashboard-category-data" }}
+    {{ monthly_chart_rows|json_script:"dashboard-monthly-data" }}
+    <script>
+        const categoryData = JSON.parse(document.getElementById('dashboard-category-data').textContent);
+        const monthlyData = JSON.parse(document.getElementById('dashboard-monthly-data').textContent);
+
+        document.querySelectorAll('.legend-color').forEach((element) => {
+            element.style.backgroundColor = element.dataset.color || '#3157d5';
+        });
+
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'doughnut',
+            data: {
+                labels: categoryData.map((item) => item.category__name),
+                datasets: [{
+                    data: categoryData.map((item) => Number(item.total)),
+                    backgroundColor: categoryData.map((item) => item.category__color || '#3157d5'),
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    datalabels: {
+                        color: '#ffffff',
+                        font: { weight: 'bold' },
+                        formatter: (value, context) => {
+                            const total = context.chart.data.datasets[0].data.reduce((sum, item) => sum + Number(item), 0);
+                            return total ? `${((value / total) * 100).toFixed(1)}%` : '';
+                        }
+                    }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+
+        new Chart(document.getElementById('monthlyChart'), {
+            type: 'bar',
+            data: {
+                labels: monthlyData.map((item) => item.label),
+                datasets: [
+                    { label: 'Entradas', data: monthlyData.map((item) => Number(item.income)), backgroundColor: '#198754' },
+                    { label: 'Saídas', data: monthlyData.map((item) => Number(item.expense)), backgroundColor: '#dc3545' }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    </script>
+{% endblock %}

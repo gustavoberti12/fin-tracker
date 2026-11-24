@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% load finances_tags %}
+
+{% block title %}Relatórios | FinTracker{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h1 class="h3 mb-0">Relatórios e Análises</h1>
+        <form method="get" class="d-flex flex-wrap gap-2 align-items-end">
+            <div>
+                <label class="form-label mb-1" for="start_date">Data inicial</label>
+                <input class="form-control" id="start_date" name="start_date" type="date" value="{{ start_date }}">
+            </div>
+            <div>
+                <label class="form-label mb-1" for="end_date">Data final</label>
+                <input class="form-control" id="end_date" name="end_date" type="date" value="{{ end_date }}">
+            </div>
+            <input type="hidden" name="year" value="{{ selected_year }}">
+            <input type="hidden" name="month" value="{{ selected_month }}">
+            <button class="btn btn-primary" type="submit">Aplicar</button>
+            <a href="{% url 'report_export_csv' %}?start_date={{ start_date }}&end_date={{ end_date }}&year={{ selected_year }}&month={{ selected_month }}" class="btn btn-outline-secondary">Exportar CSV</a>
+        </form>
+    </div>
+
+    <p class="text-muted small mb-4">
+        Período analisado: {{ start_date_display }} a {{ end_date_display }}
+    </p>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card h-100 report-chart-card">
+                <div class="card-body">
+                    <h2 class="h5">{{ analysis_title }}</h2>
+                    <p class="text-muted small">{{ analysis_description }}</p>
+                    <div class="report-chart report-chart-small"><canvas id="monthlyAnalysisChart"></canvas></div>
+                    <div class="report-summary-grid">
+                        <div><span>Total Receitas</span><strong class="text-success">{{ total_income|brl }}</strong></div>
+                        <div><span>Total Despesas</span><strong class="text-danger">{{ total_expense|brl }}</strong></div>
+                        <div><span>Saldo Líquido Total</span><strong class="text-primary">{{ total_saved|brl }}</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100 report-chart-card">
+                <div class="card-body">
+                    <h2 class="h5">Top categorias de maior gasto</h2>
+                    <p class="text-muted small">Despesas ordenadas do maior para o menor.</p>
+                    <div class="report-chart report-chart-small"><canvas id="categoryExpenseChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4 report-chart-card">
+        <div class="card-body">
+            <h2 class="h5">{{ balance_title }}</h2>
+            <p class="text-muted small">{{ balance_description }}</p>
+            <div class="report-chart"><canvas id="balanceChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="card report-chart-card">
+        <div class="card-body">
+            <h2 class="h5">{{ comparison_title }}</h2>
+            <div class="report-chart"><canvas id="monthlyComparisonChart"></canvas></div>
+        </div>
+    </div>
+</div>
+{{ monthly_rows|json_script:"report-monthly-data" }}
+{{ category_rows|json_script:"report-category-data" }}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+<script>
+    const monthlyData = JSON.parse(document.getElementById('report-monthly-data').textContent);
+    const categoryData = JSON.parse(document.getElementById('report-category-data').textContent);
+    const labels = monthlyData.map((item) => item.label);
+    const expenses = monthlyData.map((item) => Number(item.expense));
+    const formatCurrency = (value) => `R$ ${Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    new Chart(document.getElementById('categoryExpenseChart'), {
+        type: 'bar',
+        data: {
+            labels: categoryData.map((item) => item.category__name),
+            datasets: [{
+                label: 'Total gasto',
+                data: categoryData.map((item) => Number(item.total)),
+                backgroundColor: '#2b5b84',
+                borderRadius: 5,
+                barThickness: 22
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: { callback: (value) => formatCurrency(value) }
+                }
+            },
+            plugins: {
+                legend: { display: false },
+                datalabels: {
+                    anchor: 'end',
+                    align: 'right',
+                    color: '#172033',
+                    formatter: (value) => formatCurrency(value)
+                },
+                tooltip: {
+                    callbacks: {
+                        label: (context) => {
+                            const item = categoryData[context.dataIndex];
+                            return `${formatCurrency(context.raw)} (${item.percentage.toLocaleString('pt-BR')}% do total)`;
+                        }
+                    }
+                }
+            }
+        },
+        plugins: [ChartDataLabels]
+    });
+
+    new Chart(document.getElementById('monthlyAnalysisChart'), {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [
+                { label: 'Receitas Totais', data: monthlyData.map((item) => Number(item.income)), borderColor: '#2e7d32', backgroundColor: 'rgba(46, 125, 50, .10)', fill: true, tension: .35, pointRadius: 3 },
+                { label: 'Despesas Totais', data: expenses, borderColor: '#d32f2f', backgroundColor: 'rgba(211, 47, 47, .10)', fill: true, tension: .35, pointRadius: 3 },
+                { label: 'Saldo Líquido Mensal', data: monthlyData.map((item) => Number(item.net_balance)), borderColor: '#1976d2', borderDash: [6, 5], backgroundColor: 'transparent', fill: false, tension: .35, pointRadius: 3 }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { ticks: { callback: (value) => formatCurrency(value) } } },
+            plugins: {
+                legend: { position: 'top' },
+                tooltip: { callbacks: { label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw)}` } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('balanceChart'), {
+        type: 'line',
+        data: { labels, datasets: [{ label: 'Saldo líquido mensal', data: monthlyData.map((item) => Number(item.net_balance)), borderColor: '#2b5b84', backgroundColor: 'rgba(43, 91, 132, .08)', borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, pointBackgroundColor: '#2b5b84', pointBorderColor: '#ffffff', pointBorderWidth: 2, fill: false, tension: .35 }] },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    ticks: {
+                        callback: (value) => `R$ ${(Number(value) / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil`
+                    }
+                }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: (context) => `Saldo líquido: R$ ${Number(context.raw).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`
+                    }
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('monthlyComparisonChart'), {
+        type: 'bar',
+        data: { labels, datasets: [
+            { label: 'Entradas', data: monthlyData.map((item) => Number(item.income)), backgroundColor: '#198754' },
+            { label: 'Saídas', data: expenses, backgroundColor: '#dc3545' }
+        ] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+    });
+</script>
+{% endblock %}

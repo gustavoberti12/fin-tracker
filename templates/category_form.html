@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Categoria | FinTracker{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="card mx-auto" style="max-width: 560px;">
+        <div class="card-body p-4">
+            <h1 class="h3 mb-4">Categoria</h1>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                <div class="mb-3">
+                    {{ form.name.label_tag }}
+                    {{ form.name }}
+                    {{ form.name.errors }}
+                </div>
+                <div class="mb-3">
+                    {{ form.type.label_tag }}
+                    {{ form.type }}
+                    {{ form.type.errors }}
+                </div>
+                <div class="category-form-footer mt-4">
+                    <div class="category-color-field">
+                        {{ form.color.label_tag }}
+                        {{ form.color }}
+                        {{ form.color.errors }}
+                    </div>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <a href="{% url 'category_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

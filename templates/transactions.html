@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load finances_tags %}
+
+{% block title %}Transações | FinTracker{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-0">Transações</h1>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'transaction_create' %}" class="btn btn-success">Nova transação</a>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label" for="year">Ano</label>
+                    <input class="form-control" id="year" name="year" type="number" value="{{ selected_year }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="month">Mês</label>
+                    <input class="form-control" id="month" name="month" type="number" min="1" max="12" value="{{ selected_month }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="type">Tipo</label>
+                    <select class="form-select" id="type" name="type">
+                        <option value="">Todos</option>
+                        <option value="income" {% if selected_type == "income" %}selected{% endif %}>Receitas</option>
+                        <option value="expense" {% if selected_type == "expense" %}selected{% endif %}>Despesas</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-primary w-100" type="submit">Filtrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 responsive-table">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th class="desktop-only">Descrição</th>
+                            <th>Categoria</th>
+                            <th>Tipo</th>
+                            <th class="text-end">Valor</th>
+                            <th class="text-end">Ações</th>
+                            <th class="mobile-only text-center">Info</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in transactions %}
+                        <tr>
+                            <td data-label="Data">{{ transaction.date|date:"d/m/Y" }}</td>
+                            <td class="desktop-only">{{ transaction.description|default:"-" }}</td>
+                            <td data-label="Categoria">{{ transaction.category.name }}</td>
+                            <td data-label="Tipo">
+                                {% if transaction.type == "income" %}
+                                    <span class="badge text-bg-success">Receita</span>
+                                {% else %}
+                                    <span class="badge text-bg-danger">Despesa</span>
+                                {% endif %}
+                            </td>
+                            <td data-label="Valor" class="text-end {% if transaction.type == 'income' %}text-success{% else %}text-danger{% endif %}">{{ transaction.amount|brl }}</td>
+                            <td data-label="Ações" class="text-end">
+                                <a href="{% url 'transaction_update' transaction.pk %}{% if list_query %}?next={% url 'transaction_list' %}%3F{{ list_query|urlencode }}{% endif %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                                <form method="post" action="{% url 'transaction_delete' transaction.pk %}" class="d-inline" onsubmit="return confirm('Excluir esta transação?');">
+                                    {% csrf_token %}
+                                    {% if list_query %}<input type="hidden" name="next" value="{% url 'transaction_list' %}?{{ list_query }}">{% endif %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+                                </form>
+                            </td>
+                            <td data-label="Info" class="mobile-only text-center">
+                                <button type="button" class="btn btn-sm btn-outline-secondary info-button" data-description="{{ transaction.description|default:'-' }}" aria-label="Ver descrição" title="Ver descrição">
+                                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" class="text-center text-muted py-4">Nenhuma transação encontrada.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="mt-4" aria-label="Paginação de transações">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?year={{ selected_year }}&month={{ selected_month }}&type={{ selected_type }}&page={{ page_obj.previous_page_number }}">Anterior</a></li>
+            {% endif %}
+            <li class="page-item active"><span class="page-link">{{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?year={{ selected_year }}&month={{ selected_month }}&type={{ selected_type }}&page={{ page_obj.next_page_number }}">Próxima</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

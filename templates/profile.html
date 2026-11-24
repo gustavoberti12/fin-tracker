@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Perfil | FinTracker{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="card mx-auto" style="max-width: 560px;">
+        <div class="card-body p-4">
+            <p class="text-muted mb-1">Conta</p>
+            <h1 class="h3 mb-4">Meu perfil</h1>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary">Guardar alterações</button>
+                    <a href="{% url 'home' %}" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+            <a href="{% url 'profile_password_change' %}" class="btn btn-link px-0 mt-3">Alterar senha</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Categorias | FinTracker{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-0">Categorias</h1>
+        </div>
+        <a href="{% url 'category_create' %}" class="btn btn-primary">Nova categoria</a>
+    </div>
+
+    <div class="row g-3">
+        {% for category in categories %}
+        <div class="col-md-6 col-xl-4">
+            <div class="card h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="category-swatch" data-color="{{ category.color }}"></span>
+                    <div class="flex-grow-1">
+                        <h2 class="h6 mb-1">{{ category.name }}</h2>
+                        <span class="text-muted small">{{ category.get_type_display }}</span>
+                    </div>
+                    <div class="d-flex gap-1">
+                        <a href="{% url 'category_update' category.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                        <form method="post" action="{% url 'category_delete' category.pk %}" class="d-inline" onsubmit="return confirm('Excluir esta categoria?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12"><div class="card"><div class="card-body text-center text-muted py-5">Nenhuma categoria cadastrada.</div></div></div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.querySelectorAll('.category-swatch').forEach((element) => {
+        element.style.backgroundColor = element.dataset.color || '#3157d5';
+    });
+</script>
+{% endblock %}

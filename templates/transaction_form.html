@@ -1,0 +1,66 @@
+
+{% extends "base.html" %}
+
+{% block title %}Transação | FinTracker{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="card mx-auto" style="max-width: 560px;">
+        <div class="card-body p-4">
+            <h1 class="h3 mb-4">Transação</h1>
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ return_url }}">
+                {{ form.as_p }}
+
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-success">
+                        Salvar
+                    </button>
+                    <a href="{{ return_url }}"
+                       class="btn btn-outline-secondary">
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const typeField = document.getElementById("id_type");
+    const categoryField = document.getElementById("id_category");
+
+    if (!typeField || !categoryField) {
+        return;
+    }
+
+    function filterCategories() {
+        const selectedType = typeField.value;
+
+        Array.from(categoryField.options).forEach(function (option) {
+            if (!option.value) {
+                option.hidden = false;
+                option.disabled = false;
+                return;
+            }
+
+            const isCompatible =
+                option.dataset.type === selectedType;
+
+            option.hidden = !isCompatible;
+            option.disabled = !isCompatible;
+
+            if (!isCompatible && option.selected) {
+                categoryField.value = "";
+            }
+        });
+    }
+
+    typeField.addEventListener("change", filterCategories);
+    filterCategories();
+});
+</script>
+{% endblock %}
