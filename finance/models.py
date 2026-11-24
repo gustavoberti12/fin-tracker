@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import models
 
 
@@ -49,7 +50,12 @@ class Transaction(models.Model):
         verbose_name="categoria",
     )
     kind = models.CharField("tipo", max_length=10, choices=Kind.choices)
-    amount = models.DecimalField("valor", max_digits=12, decimal_places=2)
+    amount = models.DecimalField(
+        "valor",
+        max_digits=12,
+        decimal_places=2,
+        validators=[MinValueValidator(0.01)],
+    )
     date = models.DateField("data")
     description = models.CharField("descrição", max_length=255)
     created_at = models.DateTimeField("criada em", auto_now_add=True)

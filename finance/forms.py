@@ -24,6 +24,29 @@ class CategoryForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.instance.owner = user
 
+    def clean_name(self):
+        return self.cleaned_data["name"].strip()
+
+    def clean(self):
+        cleaned_data = super().clean()
+        name = cleaned_data.get("name")
+        kind = cleaned_data.get("kind")
+        if name and kind:
+            duplicate = Category.objects.filter(
+                owner=self.instance.owner, kind=kind, name__iexact=name
+            ).exclude(pk=self.instance.pk)
+            if duplicate.exists():
+                self.add_error(
+                    "name", "Você já possui uma categoria com este nome e tipo."
+                )
+        if (
+            self.instance.pk
+            and kind != self.instance.kind
+            and self.instance.transactions.exists()
+        ):
+            self.add_error("kind", "Não é possível alterar o tipo de uma categoria já utilizada.")
+        return cleaned_data
+
 
 class TransactionForm(forms.ModelForm):
     class Meta:

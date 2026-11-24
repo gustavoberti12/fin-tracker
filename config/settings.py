@@ -3,10 +3,8 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get(
-    "SECRET_KEY", "django-insecure-local-development-key-change-before-deploying"
-)
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
+SECRET_KEY = os.environ.get("SECRET_KEY") or os.urandom(50).hex()
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
