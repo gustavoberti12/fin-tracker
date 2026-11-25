@@ -15,8 +15,15 @@
     <header class="topbar auth-topbar">
         <a class="topbar-brand" href="{% url 'login' %}">FINTRACKER</a>
     </header>
-    <main class="auth-content">
+        <main class="auth-content">
         {% block content %}{% endblock %}
     </main>
+
+    <footer class="text-center py-3">
+        <a href="{% url 'privacy_policy' %}"
+           class="text-muted small text-decoration-none">
+            Política de Privacidade
+        </a>
+    </footer>
 </body>
 </html>

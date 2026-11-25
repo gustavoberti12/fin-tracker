@@ -1,0 +1,198 @@
+
+{% extends "auth_base.html" %}
+
+{% block title %}Política de Privacidade | FinTracker{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card mx-auto" style="max-width: 900px;">
+        <div class="card-body p-4 p-md-5">
+
+            <h2 class="mb-2">Política de Privacidade</h2>
+
+            <p class="text-muted">
+                FinTracker — Sistema de Gestão Financeira Pessoal
+            </p>
+
+            <p class="text-muted small">
+                Versão 1.0 — Novembro de 2026
+            </p>
+
+            <hr>
+
+            <h5 class="mt-4">1. Sobre o projeto</h5>
+
+            <p>
+                O FinTracker é uma aplicação web desenvolvida
+                como Trabalho de Conclusão de Curso (TCC) em
+                Engenharia de Software, destinada à organização
+                e ao acompanhamento de finanças pessoais.
+            </p>
+
+            <p>
+                Durante sua fase de avaliação acadêmica, o
+                sistema será utilizado exclusivamente para
+                testes e validação de suas funcionalidades.
+            </p>
+
+            <h5 class="mt-4">2. Dados coletados</h5>
+
+            <p>
+                Para permitir o funcionamento da aplicação,
+                poderão ser tratados os seguintes dados:
+            </p>
+
+            <ul>
+                <li>Nome completo;</li>
+                <li>Endereço de e-mail;</li>
+                <li>Credenciais de autenticação;</li>
+                <li>Informações sobre receitas e despesas;</li>
+                <li>Categorias e descrições de transações;</li>
+                <li>Datas e valores das movimentações;</li>
+                <li>Informações necessárias à sessão do usuário.</li>
+            </ul>
+
+            <h5 class="mt-4">3. Finalidade do tratamento</h5>
+
+            <p>Os dados serão utilizados para:</p>
+
+            <ul>
+                <li>Cadastro e autenticação de usuários;</li>
+                <li>Gerenciamento das contas individuais;</li>
+                <li>Registro e organização de transações;</li>
+                <li>Geração de indicadores e relatórios;</li>
+                <li>Avaliação acadêmica das funcionalidades;</li>
+                <li>Manutenção e segurança da aplicação.</li>
+            </ul>
+
+            <h5 class="mt-4">4. Participação nos testes</h5>
+
+            <p>
+                A participação nos testes acadêmicos é
+                voluntária e destinada a pessoas maiores
+                de 18 anos.
+            </p>
+
+            <p>
+                Os participantes deverão utilizar exclusivamente
+                dados financeiros fictícios, evitando informar
+                dados bancários, números de documentos, cartões
+                de crédito ou informações financeiras reais.
+            </p>
+
+            <h5 class="mt-4">5. Segurança dos dados</h5>
+
+            <p>
+                O FinTracker utiliza mecanismos de autenticação,
+                armazenamento de senhas por hash, validação de
+                formulários e controle de acesso aos registros
+                individuais.
+            </p>
+
+            <p>
+                Essas medidas buscam reduzir os riscos de
+                acessos não autorizados, alterações indevidas
+                e exposição de informações.
+            </p>
+
+            <h5 class="mt-4">6. Compartilhamento de dados</h5>
+
+            <p>
+                Os dados pessoais não serão comercializados
+                nem utilizados para fins publicitários.
+            </p>
+
+            <p>
+                Serviços de hospedagem e infraestrutura
+                poderão tratar informações necessárias ao
+                funcionamento da aplicação.
+            </p>
+
+            <h5 class="mt-4">7. Armazenamento e retenção</h5>
+
+            <p>
+                Os dados dos participantes serão mantidos
+                durante o período necessário à realização
+                dos testes e à avaliação acadêmica.
+            </p>
+
+            <p>
+                A previsão é que os dados pessoais dos
+                participantes sejam eliminados em até 30 dias
+                após a apresentação do Trabalho de Conclusão
+                de Curso, ressalvadas eventuais obrigações
+                legais de conservação.
+            </p>
+
+            <h5 class="mt-4">8. Direitos dos titulares</h5>
+
+            <p>
+                Conforme a Lei Geral de Proteção de Dados
+                Pessoais (Lei nº 13.709/2018), os titulares
+                poderão exercer os direitos aplicáveis ao
+                tratamento de seus dados, incluindo:
+            </p>
+
+            <ul>
+                <li>Confirmação da existência de tratamento;</li>
+                <li>Acesso aos dados pessoais;</li>
+                <li>Correção de informações;</li>
+                <li>Solicitação de eliminação dos dados;</li>
+                <li>Informações sobre o compartilhamento;</li>
+                <li>Revogação do consentimento, quando aplicável.</li>
+            </ul>
+
+            <h5 class="mt-4">9. Utilização de cookies</h5>
+
+            <p>
+                A aplicação utiliza cookies necessários à
+                autenticação, manutenção da sessão e proteção
+                contra requisições indevidas.
+            </p>
+
+            <h5 class="mt-4">10. Canal de contato</h5>
+
+            <p>
+                Solicitações relacionadas à privacidade e ao
+                tratamento de dados pessoais poderão ser
+                encaminhadas ao responsável pelo projeto.
+            </p>
+
+            <p>
+                E-mail:
+                <strong>123.1847@alunos.unigran.br</strong>
+            </p>
+
+            <h5 class="mt-4">11. Alterações nesta política</h5>
+
+            <p>
+                Esta Política de Privacidade poderá ser
+                atualizada conforme a evolução do projeto
+                e as necessidades de proteção de dados.
+            </p>
+
+            <hr class="my-4">
+
+            <div class="text-center">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'home' %}"
+                       class="btn btn-outline-secondary">
+                        Voltar ao Dashboard
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}"
+                       class="btn btn-outline-secondary">
+                        Voltar ao Login
+                    </a>
+
+                    <a href="{% url 'register' %}"
+                       class="btn btn-success">
+                        Criar conta
+                    </a>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

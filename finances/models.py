@@ -53,3 +53,35 @@ class Transaction(models.Model):
 
     def __str__(self):
         return f"{self.description or self.category.name} - {self.amount}"
+
+
+
+class PrivacyAcknowledgment(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="privacy_acknowledgments",
+    )
+
+    policy_version = models.CharField(max_length=20)
+
+    privacy_acknowledged = models.BooleanField(default=False)
+
+    adult_confirmation = models.BooleanField(default=False)
+
+    fictional_data_confirmation = models.BooleanField(default=False)
+
+    acknowledged_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Registro de ciência da privacidade"
+        verbose_name_plural = "Registros de ciência da privacidade"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "policy_version"],
+                name="unique_user_privacy_version",
+            )
+        ]
+
+    def __str__(self):
+        return f"Usuário {self.user_id} - Versão {self.policy_version}"

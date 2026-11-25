@@ -15,9 +15,14 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.http import HttpResponse
 from django.views.decorators.http import require_POST
 
-from django.contrib.auth.forms import PasswordChangeForm
-
-from .forms import CategoryForm, EmailLoginForm, ProfileForm, RegisterForm, TransactionForm
+from .forms import (
+    CategoryForm,
+    EmailLoginForm,
+    ProfileForm,
+    ProfilePasswordChangeForm,
+    RegisterForm,
+    TransactionForm,
+)
 from .models import Category, Transaction
 
 
@@ -187,7 +192,7 @@ def profile(request):
 
 @login_required
 def password_change(request):
-    form = PasswordChangeForm(request.user, request.POST or None)
+    form = ProfilePasswordChangeForm(request.user, request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
         update_session_auth_hash(request, user)
@@ -546,3 +551,7 @@ def category_delete(request, pk):
             "Não é possível excluir esta categoria porque existem transações associadas.",
         )
     return redirect("category_list")
+
+
+def privacy_policy(request):
+    return render(request, "privacy_policy.html")
