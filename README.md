@@ -165,13 +165,31 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 6. Configurar o banco de dados
+### 6. Configurar o ambiente e o banco de dados
 
-Crie um banco de dados MySQL chamado `fintracker`.
+Crie um banco de dados MySQL para o projeto, por exemplo, `fintracker`, e um usuário com permissão para acessá-lo.
 
-Configure a conexão com o banco de dados conforme as configurações definidas no projeto.
+Na raiz do projeto, ao lado de `manage.py`, crie um arquivo chamado `.env` com as seguintes variáveis:
 
-Utilize credenciais locais e mantenha senhas e chaves secretas fora do controle de versão.
+```dotenv
+DJANGO_SECRET_KEY=substitua_por_uma_chave_local
+MYSQL_DATABASE=fintracker
+MYSQL_USER=seu_usuario_mysql
+MYSQL_PASSWORD=sua_senha_mysql
+```
+
+Substitua os valores de exemplo pelas suas configurações locais. Não publique o arquivo `.env` nem compartilhe suas credenciais.
+
+As variáveis abaixo são opcionais. Se não forem definidas, o projeto utiliza estes valores padrão:
+
+```dotenv
+DJANGO_DEBUG=False
+MYSQL_HOST=127.0.0.1
+MYSQL_PORT=3306
+```
+
+Para desenvolvimento local, é possível definir `DJANGO_DEBUG=True`. Não utilize essa configuração em produção.
+
 
 ### 7. Executar as migrações
 
@@ -218,6 +236,8 @@ Para reutilizar o banco de dados de testes:
 ```bash
 python manage.py test finances --keepdb
 ```
+Por padrão, o Django executa os testes em um banco separado, com o prefixo `test_` seguido do nome do banco configurado em `MYSQL_DATABASE`. Por exemplo, para `fintracker`, o banco de testes será `test_fintracker`. O usuário MySQL configurado no `.env` precisa ter as permissões necessárias para criar e utilizar esse banco de testes. A opção `--keepdb` preserva o banco de testes entre execuções, mas não elimina a necessidade dessas permissões. Não utilize um banco com dados reais como banco de testes.
+
 
 ## 🔒 Segurança e integridade dos dados
 
