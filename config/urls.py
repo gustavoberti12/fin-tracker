@@ -1,6 +1,8 @@
 from django.contrib import admin
+from django.contrib.auth.views import PasswordResetConfirmView, PasswordResetView
 from django.urls import path, include
 from finances import views
+from finances.forms import PasswordResetConfirmForm, PasswordResetRequestForm
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -15,6 +17,21 @@ urlpatterns = [
     path("accounts/login/", views.login_view, name="login"),
     path("profile/", views.profile, name="profile"),
     path("profile/password/", views.password_change, name="profile_password_change"),
+    path(
+        "accounts/password_reset/",
+        PasswordResetView.as_view(form_class=PasswordResetRequestForm),
+        name="password_reset",
+    ),
+    path(
+        "accounts/reset/<uidb64>/<token>/",
+        PasswordResetConfirmView.as_view(form_class=PasswordResetConfirmForm),
+        name="password_reset_confirm_legacy",
+    ),
+    path(
+        "r/<uidb64>/<token>/",
+        PasswordResetConfirmView.as_view(form_class=PasswordResetConfirmForm),
+        name="password_reset_confirm_short",
+    ),
     path("transactions/new/", views.transaction_create, name="transaction_create"),
     path("transactions/<int:pk>/edit/", views.transaction_update, name="transaction_update"),
     path("transactions/<int:pk>/delete/", views.transaction_delete, name="transaction_delete"),

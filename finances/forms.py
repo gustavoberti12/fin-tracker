@@ -2,7 +2,12 @@ import unicodedata
 
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import (
+    PasswordChangeForm as DjangoPasswordChangeForm,
+    PasswordResetForm,
+    SetPasswordForm as DjangoSetPasswordForm,
+    UserCreationForm,
+)
 from .models import Category, Transaction
 
 User = get_user_model()
@@ -17,9 +22,41 @@ def normalize_category_name(value):
     return without_accents.casefold()
 
 
+
 class RegisterForm(UserCreationForm):
     full_name = forms.CharField(max_length=150, label="Nome completo")
-    email = forms.EmailField(required=True)
+    email = forms.EmailField(required=True, label="E-mail")
+    password1 = forms.CharField(
+        label="Senha",
+        strip=False,
+        widget=forms.PasswordInput(
+            attrs={
+                "class": "form-control",
+                "autocomplete": "new-password",
+            }
+        ),
+        help_text=(
+            "A senha deve ter pelo menos 8 caracteres, não ser muito semelhante "
+            "aos seus dados pessoais, não ser uma senha comum e não conter "
+            "apenas números."
+        ),
+    )
+    password2 = forms.CharField(
+        label="Confirme a senha",
+        strip=False,
+        widget=forms.PasswordInput(
+            attrs={
+                "class": "form-control",
+                "autocomplete": "new-password",
+            }
+        ),
+        help_text="Digite novamente a mesma senha para confirmação.",
+    )
+
+    error_messages = {
+        **UserCreationForm.error_messages,
+        "password_mismatch": "As senhas não coincidem.",
+    }
 
     class Meta:
         model = User
@@ -81,6 +118,73 @@ class EmailLoginForm(forms.Form):
 
     def get_user(self):
         return self.user
+
+
+class PasswordResetRequestForm(PasswordResetForm):
+    email = forms.EmailField(
+        label="E-mail",
+        max_length=254,
+        widget=forms.EmailInput(
+            attrs={
+                "class": "form-control",
+                "autocomplete": "email",
+            }
+        ),
+    )
+
+
+class ProfilePasswordChangeForm(DjangoPasswordChangeForm):
+    error_messages = {
+        **DjangoPasswordChangeForm.error_messages,
+        "password_mismatch": "As senhas não coincidem.",
+        "password_incorrect": "A senha atual está incorreta. Informe-a novamente.",
+    }
+
+    def validate_passwords(
+        self,
+        password1_field_name="password1",
+        password2_field_name="password2",
+    ):
+        password1 = self.cleaned_data.get(password1_field_name)
+        password2 = self.cleaned_data.get(password2_field_name)
+
+        if password1 and password2 and password1 != password2:
+            self.add_error(
+                None,
+                forms.ValidationError(
+                    self.error_messages["password_mismatch"],
+                    code="password_mismatch",
+                ),
+            )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["old_password"].label = "Senha atual"
+        self.fields["new_password1"].label = "Nova senha"
+        self.fields["new_password2"].label = "Confirme a nova senha"
+
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "form-control"
+
+        self.fields["old_password"].widget.attrs["autocomplete"] = "current-password"
+        self.fields["new_password1"].widget.attrs["autocomplete"] = "new-password"
+        self.fields["new_password2"].widget.attrs["autocomplete"] = "new-password"
+
+
+class PasswordResetConfirmForm(DjangoSetPasswordForm):
+    error_messages = {
+        **DjangoSetPasswordForm.error_messages,
+        "password_mismatch": "As senhas não coincidem.",
+    }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["new_password1"].label = "Nova senha"
+        self.fields["new_password2"].label = "Confirme a nova senha"
+
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "form-control"
+            field.widget.attrs["autocomplete"] = "new-password"
 
 
 class ProfileForm(forms.ModelForm):

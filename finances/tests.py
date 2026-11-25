@@ -1,5 +1,5 @@
 from datetime import date
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from django.contrib.auth import get_user_model
 from django.core import mail
@@ -75,6 +75,44 @@ class FinancesFlowTests(TestCase):
 		self.assertTrue(self.user.check_password("NovaSenha!456"))
 
 
+	def test_password_change_shows_mismatched_password_error(self):
+		self.client.force_login(self.user)
+
+		response = self.client.post(reverse("profile_password_change"), {
+			"old_password": "SenhaSegura!123",
+			"new_password1": "NovaSenha!456",
+			"new_password2": "OutraSenha!789",
+		})
+
+		self.assertEqual(response.status_code, 200)
+		errors = response.context["form"].non_field_errors().as_data()
+		self.assertIn("password_mismatch", [error.code for error in errors])
+		self.assertContains(response, "As senhas não coincidem.")
+		html = response.content.decode()
+		self.assertLess(
+			html.index("As senhas não coincidem."),
+			html.index('id="id_old_password"'),
+		)
+
+
+	def test_password_change_fields_use_auth_form_style(self):
+		self.client.force_login(self.user)
+
+		response = self.client.get(reverse("profile_password_change"))
+
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, 'name="old_password"')
+		self.assertContains(response, 'name="new_password1"')
+		self.assertContains(response, 'name="new_password2"')
+		self.assertEqual(
+			response.content.decode().count('class="form-control"'),
+			3,
+		)
+		self.assertContains(response, "Senha atual")
+		self.assertContains(response, "Nova senha")
+		self.assertContains(response, "Confirme a nova senha")
+
+
 	@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
 	def test_password_reset_sends_email(self):
 		response = self.client.post(reverse("password_reset"), {
@@ -86,16 +124,87 @@ class FinancesFlowTests(TestCase):
 		self.assertIn("Redefinição de senha", mail.outbox[0].subject)
 
 
-	def test_registration_rejects_duplicate_email(self):
-		response = self.client.post(reverse("register"), {
-			"full_name": "Outra Ana",
-			"email": "ANA@example.com",
-			"password1": "OutraSenha!123",
-			"password2": "OutraSenha!123",
+	def test_password_reset_email_input_uses_auth_form_style(self):
+		response = self.client.get(reverse("password_reset"))
+
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, 'id="id_email"')
+		self.assertContains(response, 'class="form-control"')
+
+
+	@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+	def test_password_reset_link_can_be_opened_and_used(self):
+		self.client.post(reverse("password_reset"), {
+			"email": self.user.email,
+		})
+		reset_link = next(
+			line.strip()
+			for line in mail.outbox[0].body.splitlines()
+			if "/r/" in line
+		)
+
+		response = self.client.get(urlsplit(reset_link).path)
+		self.assertEqual(response.status_code, 302)
+		set_password_path = urlsplit(response["Location"]).path
+
+		response = self.client.get(set_password_path)
+		self.assertContains(response, "Definir nova senha")
+		self.assertContains(response, "class=\"form-control\"")
+		self.assertContains(response, "Nova senha")
+		self.assertContains(response, "Confirme a nova senha")
+		self.assertEqual(
+			response.content.decode().count('class="form-control"'),
+			2,
+		)
+
+		response = self.client.post(set_password_path, {
+			"new_password1": "NovaSenha!789",
+			"new_password2": "NovaSenha!789",
+		})
+		self.assertRedirects(response, reverse("password_reset_complete"))
+		self.user.refresh_from_db()
+		self.assertTrue(self.user.check_password("NovaSenha!789"))
+
+
+	@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+	def test_password_reset_shows_mismatched_password_error(self):
+		self.client.post(reverse("password_reset"), {
+			"email": self.user.email,
+		})
+		reset_link = next(
+			line.strip()
+			for line in mail.outbox[0].body.splitlines()
+			if "/r/" in line
+		)
+		response = self.client.get(urlsplit(reset_link).path)
+		set_password_path = urlsplit(response["Location"]).path
+		self.client.get(set_password_path)
+
+		response = self.client.post(set_password_path, {
+			"new_password1": "NovaSenha!789",
+			"new_password2": "OutraSenha!654",
 		})
 
 		self.assertEqual(response.status_code, 200)
-		self.assertContains(response, "Este e-mail já está cadastrado.")
+		errors = response.context["form"].errors.as_data()["new_password2"]
+		self.assertIn("password_mismatch", [error.code for error in errors])
+		self.assertContains(response, "As senhas não coincidem.")
+
+
+
+	def test_registration_rejects_duplicate_email(self):
+		response = self.client.post(reverse("register"), {
+            "full_name": "Outra Ana",
+            "email": "ANA@example.com",
+            "password1": "OutraSenha!123",
+            "password2": "OutraSenha!123",
+        })
+
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(
+            response,
+            "Este e-mail já está cadastrado."
+        )
 
 
 	def test_dashboard_only_shows_current_user_transactions(self):
