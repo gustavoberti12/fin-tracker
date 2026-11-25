@@ -268,8 +268,6 @@ class FinancesFlowTests(TestCase):
                 email="maria@example.com"
             ).exists()
         )
-
-
 	def test_dashboard_only_shows_current_user_transactions(self):
 		Transaction.objects.create(
 			user=self.user,

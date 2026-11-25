@@ -90,7 +90,6 @@ class RegisterForm(UserCreationForm):
             "required": "É necessário confirmar a utilização de dados fictícios."
         },
     )
-
     class Meta:
         model = User
         fields = ["full_name", "email", "password1", "password2"]

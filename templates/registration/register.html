@@ -13,8 +13,6 @@
 </head>
 <body class="bg-light">
         <h3 class="mb-3">Criar conta</h3>
-
-        
         <div class="alert alert-info small" role="alert">
             <strong>Aviso de privacidade</strong>
 
@@ -34,7 +32,6 @@
                 </a>.
             </p>
         </div>
-
         <form method="post">
             {% csrf_token %}
             {{ form.as_p }}
