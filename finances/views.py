@@ -15,6 +15,7 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.http import HttpResponse
 from django.views.decorators.http import require_POST
+from django.conf import settings
 
 from .forms import (
     CategoryForm,
@@ -188,7 +189,10 @@ def login_view(request):
         login(request, user)
         return redirect(request.GET.get("next") or "home")
 
-    return render(request, "registration/login.html", {"form": form})
+    return render(request, "registration/login.html", {
+        "form": form,
+        "password_reset_enabled": settings.DEBUG,
+    })
 
 
 @login_required

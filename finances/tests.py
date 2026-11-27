@@ -1,7 +1,7 @@
 from datetime import date
 from urllib.parse import quote, urlsplit
 
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, urls
 from django.core import mail
 from django.template import response
 from django.http import response
@@ -115,7 +115,10 @@ class FinancesFlowTests(TestCase):
 		self.assertContains(response, "Confirme a nova senha")
 
 
-	@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+	@override_settings(
+		DEBUG=True,
+		EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    )
 	def test_password_reset_sends_email(self):
 		response = self.client.post(reverse("password_reset"), {
 			"email": self.user.email,
@@ -126,6 +129,7 @@ class FinancesFlowTests(TestCase):
 		self.assertIn("Redefinição de senha", mail.outbox[0].subject)
 
 
+	@override_settings(DEBUG=True)
 	def test_password_reset_email_input_uses_auth_form_style(self):
 		response = self.client.get(reverse("password_reset"))
 
@@ -134,7 +138,10 @@ class FinancesFlowTests(TestCase):
 		self.assertContains(response, 'class="form-control"')
 
 
-	@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+	@override_settings(
+		DEBUG=True,
+		EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    )
 	def test_password_reset_link_can_be_opened_and_used(self):
 		self.client.post(reverse("password_reset"), {
 			"email": self.user.email,
@@ -168,7 +175,10 @@ class FinancesFlowTests(TestCase):
 		self.assertTrue(self.user.check_password("NovaSenha!789"))
 
 
-	@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+	@override_settings(
+		DEBUG=True,
+		EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    )
 	def test_password_reset_shows_mismatched_password_error(self):
 		self.client.post(reverse("password_reset"), {
 			"email": self.user.email,
@@ -192,7 +202,37 @@ class FinancesFlowTests(TestCase):
 		self.assertIn("password_mismatch", [error.code for error in errors])
 		self.assertContains(response, "As senhas não coincidem.")
 
+	@override_settings(DEBUG=False)
+	def test_password_reset_is_disabled_in_production(self):
+		urls = [
+            reverse("password_reset"),
+            reverse("password_reset_done"),
+            reverse("password_reset_confirm_legacy", args=["abc", "abc"]),
+            reverse("password_reset_confirm_short", args=["abc", "abc"]),
+            reverse("password_reset_complete"),
+        ]
 
+		for url in urls:
+			with self.subTest(url=url):
+				response = self.client.get(url)
+				self.assertEqual(response.status_code, 404)
+
+		response = self.client.post(
+            reverse("password_reset"),
+            {"email": self.user.email},
+        )
+		self.assertEqual(response.status_code, 404)
+
+		response = self.client.get(reverse("login"))
+		self.assertEqual(response.status_code, 200)
+		self.assertNotContains(response, "Esqueci a senha")
+
+	def test_registration_uses_correct_template(self):
+		response = self.client.get(reverse("register"))
+
+		self.assertEqual(response.status_code, 200)
+		self.assertTemplateUsed(response, "registration/register.html")
+		self.assertTemplateNotUsed(response, "registration/login.html")
 
 	def test_registration_rejects_duplicate_email(self):
 		response = self.client.post(reverse("register"), {
