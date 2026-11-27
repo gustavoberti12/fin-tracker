@@ -752,3 +752,22 @@ class FinancesFlowTests(TestCase):
 
 		self.assertRedirects(response, reverse("category_list"))
 		self.assertTrue(Category.objects.filter(pk=self.category.pk).exists())
+
+
+	def test_user_cannot_delete_another_users_category(self):
+		from django.contrib.auth import get_user_model
+
+		other_user = get_user_model().objects.create_user(
+			username="category_test_user",
+			password="test-password",
+		)
+		self.client.force_login(other_user)
+
+		response = self.client.post(
+			reverse("category_delete", args=[self.category.pk])
+		)
+
+		self.assertEqual(response.status_code, 404)
+		self.assertTrue(
+			Category.objects.filter(pk=self.category.pk).exists()
+		)
