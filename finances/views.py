@@ -5,6 +5,7 @@ from datetime import date, datetime, timedelta
 from django.contrib.auth import login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError
+from django.db import transaction
 from django.db.models import Sum
 from django.db.models.deletion import ProtectedError
 from django.contrib import messages
@@ -24,6 +25,7 @@ from .forms import (
     TransactionForm,
 )
 from .models import Category, Transaction
+from .models import PrivacyAcknowledgment
 
 
 def selected_period(request):
@@ -160,7 +162,16 @@ def register(request):
     if request.method == "POST":
         form = RegisterForm(request.POST)
         if form.is_valid():
-            user = form.save()
+            with transaction.atomic():
+                user = form.save()
+                PrivacyAcknowledgment.objects.create(
+                    user=user,
+                    policy_version="1.0",
+                    privacy_acknowledged=form.cleaned_data["privacy_acknowledged"],
+                    adult_confirmation=form.cleaned_data["adult_confirmation"],
+                    fictional_data_confirmation=form.cleaned_data["fictional_data_confirmation"],
+                )
+
             login(request, user)
             return redirect("home")
     else:

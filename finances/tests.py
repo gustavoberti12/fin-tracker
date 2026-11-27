@@ -263,11 +263,18 @@ class FinancesFlowTests(TestCase):
 
 		self.assertRedirects(response, reverse("home"))
 
-		self.assertTrue(
-            User.objects.filter(
-                email="maria@example.com"
-            ).exists()
-        )
+		user = User.objects.get(email="maria@example.com")
+		acknowledgments = user.privacy_acknowledgments.all()
+
+		self.assertEqual(acknowledgments.count(), 1)
+
+		acknowledgment = acknowledgments.get()
+		self.assertEqual(acknowledgment.policy_version, "1.0")
+		self.assertTrue(acknowledgment.privacy_acknowledged)
+		self.assertTrue(acknowledgment.adult_confirmation)
+		self.assertTrue(acknowledgment.fictional_data_confirmation)
+		self.assertIsNotNone(acknowledgment.acknowledged_at)
+
 	def test_dashboard_only_shows_current_user_transactions(self):
 		Transaction.objects.create(
 			user=self.user,
