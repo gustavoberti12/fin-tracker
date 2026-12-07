@@ -321,6 +321,15 @@ class FinancesFlowTests(TestCase):
 		transaction = Transaction.objects.get(description="Almoço")
 		self.assertEqual(transaction.user, self.user)
 
+
+	def test_transaction_creation_form_cancel_returns_to_transaction_list(self):
+		self.client.force_login(self.user)
+
+		response = self.client.get(reverse("transaction_create"))
+
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(response.context["return_url"], reverse("transaction_list"))
+
 	
 	def test_user_can_update_own_transaction(self):
 		self.client.force_login(self.user)

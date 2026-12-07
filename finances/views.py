@@ -472,7 +472,11 @@ def transaction_create(request):
         transaction.save()
         return redirect("home")
 
-    return render(request, "transaction_form.html", {"form": form})
+    return render(
+        request,
+        "transaction_form.html",
+        {"form": form, "return_url": reverse("transaction_list")},
+    )
 
 
 @login_required

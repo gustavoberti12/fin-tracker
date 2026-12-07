@@ -82,14 +82,6 @@ body {
     color: #fff;
 }
 
-.sidebar-footer {
-    display: grid;
-    gap: 10px;
-    margin-top: auto;
-    padding: 18px 12px 0;
-    border-top: 1px solid #303b55;
-}
-
 .user-name {
     overflow: hidden;
     color: #fff;
@@ -246,10 +238,6 @@ body {
         padding: 16px;
     }
 
-    .sidebar-footer {
-        display: none;
-    }
-
     .sidebar-nav {
         display: flex;
         gap: 4px;
@@ -259,6 +247,10 @@ body {
     .sidebar-link {
         width: auto;
         white-space: nowrap;
+    }
+
+    .sidebar-logout-form {
+        flex: 0 0 auto;
     }
 
     .main-content {
@@ -412,8 +404,7 @@ body {
         padding: 0 0 16px;
     }
 
-    .sidebar-label,
-    .sidebar-footer {
+    .sidebar-label {
         display: none;
     }
 
