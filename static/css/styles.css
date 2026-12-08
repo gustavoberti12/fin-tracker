@@ -62,8 +62,7 @@ body {
     gap: 6px;
 }
 
-.sidebar-link,
-.logout-link {
+.sidebar-link {
     display: block;
     width: 100%;
     padding: 11px 12px;
@@ -76,8 +75,7 @@ body {
 }
 
 .sidebar-link:hover,
-.sidebar-link.active,
-.logout-link:hover {
+.sidebar-link.active {
     background: #2b3857;
     color: #fff;
 }
@@ -135,6 +133,36 @@ body {
 
 .profile-link:hover {
     color: #fff;
+}
+
+.logout-form {
+    display: flex;
+    margin: 0;
+}
+
+.logout-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #d8deeb;
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    color: #fff;
+}
+
+.logout-button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
 }
 
 .card {
@@ -247,10 +275,6 @@ body {
     .sidebar-link {
         width: auto;
         white-space: nowrap;
-    }
-
-    .sidebar-logout-form {
-        flex: 0 0 auto;
     }
 
     .main-content {
