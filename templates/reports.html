@@ -81,6 +81,12 @@
     const labels = monthlyData.map((item) => item.label);
     const expenses = monthlyData.map((item) => Number(item.expense));
     const formatCurrency = (value) => `R$ ${Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const categoryLabelContext = document.createElement('canvas').getContext('2d');
+    categoryLabelContext.font = `${Chart.defaults.font.size}px ${Chart.defaults.font.family}`;
+    const categoryLabelPadding = Math.ceil(Math.max(
+        0,
+        ...categoryData.map((item) => categoryLabelContext.measureText(formatCurrency(item.total)).width)
+    )) + 8;
 
     new Chart(document.getElementById('categoryExpenseChart'), {
         type: 'bar',
@@ -98,6 +104,9 @@
             indexAxis: 'y',
             responsive: true,
             maintainAspectRatio: false,
+            layout: {
+                padding: { right: categoryLabelPadding }
+            },
             scales: {
                 x: {
                     beginAtZero: true,
@@ -107,6 +116,7 @@
             plugins: {
                 legend: { display: false },
                 datalabels: {
+                    clip: false,
                     anchor: 'end',
                     align: 'right',
                     color: '#172033',
