@@ -452,7 +452,7 @@ def category_create(request):
             except IntegrityError:
                 form.add_error("name", "Já existe uma categoria com este nome.")
             else:
-                return redirect("home")
+                return redirect("category_list")
     else:
         form = CategoryForm(user=request.user)
 
@@ -470,7 +470,7 @@ def transaction_create(request):
         transaction = form.save(commit=False)
         transaction.user = request.user
         transaction.save()
-        return redirect("home")
+        return redirect("transaction_list")
 
     return render(
         request,

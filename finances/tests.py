@@ -317,7 +317,7 @@ class FinancesFlowTests(TestCase):
 			"date": "2026-09-12",
 		})
 
-		self.assertRedirects(response, reverse("home"))
+		self.assertRedirects(response, reverse("transaction_list"))
 		transaction = Transaction.objects.get(description="Almoço")
 		self.assertEqual(transaction.user, self.user)
 
@@ -459,6 +459,22 @@ class FinancesFlowTests(TestCase):
 
 		self.assertEqual(response.status_code, 200)
 		self.assertContains(response, "Já existe uma categoria com este nome.")
+
+
+	def test_category_creation_returns_to_category_list(self):
+		self.client.force_login(self.user)
+
+		response = self.client.post(reverse("category_create"), {
+			"name": "Viagem",
+			"type": "expense",
+			"color": "#4CAF50",
+		})
+
+		self.assertRedirects(response, reverse("category_list"))
+		self.assertTrue(
+			Category.objects.filter(user=self.user, name="Viagem").exists()
+		)
+
 
 	def test_accented_duplicate_category_is_rejected(self):
 		Category.objects.create(
