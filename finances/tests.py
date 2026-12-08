@@ -364,6 +364,25 @@ class FinancesFlowTests(TestCase):
 		self.assertEqual(transaction.category, self.expense_category)
 
 
+	def test_transaction_update_form_prefills_existing_date(self):
+		self.client.force_login(self.user)
+		transaction = Transaction.objects.create(
+			user=self.user,
+			category=self.expense_category,
+			type="expense",
+			amount="35.50",
+			description="Almoço",
+			date=date(2026, 12, 4),
+		)
+
+		response = self.client.get(
+			reverse("transaction_update", args=[transaction.pk])
+		)
+
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, 'value="2026-12-04"')
+
+
 	def test_user_can_update_transaction_and_keep_list_filters(self):
 		self.client.force_login(self.user)
 		transaction = Transaction.objects.create(

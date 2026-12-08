@@ -312,7 +312,8 @@ class TransactionForm(forms.ModelForm):
             ),
             "description": forms.TextInput(attrs={"class": "form-control"}),
             "date": forms.DateInput(
-                attrs={"class": "form-control", "type": "date"}
+                format="%Y-%m-%d",
+                attrs={"class": "form-control", "type": "date"},
             ),
         }
 
